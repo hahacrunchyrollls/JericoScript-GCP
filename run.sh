@@ -39,7 +39,7 @@ show_banner() {
   [[ -t 1 ]] && clear
   printf "\n"
   printf "  ${C_404_CYAN}${BOLD}◆${RESET} ${BOLD}JericoScript${RESET} ${C_404_GRAY}·${RESET} ${C_404_CYAN}Cloud Run Deploy${RESET}\n"
-  printf "  ${C_404_GRAY}VLESS WebSocket  ·  ${IMAGE:-docker.io/jericoo/jerico}${RESET}\n"
+  printf "  ${C_404_GRAY}VLESS WebSocket  ·  ${IMAGE:-docker.io/jericohaha/jerico}${RESET}\n"
   printf "\n"
   printf "  ${C_404_GRAY}────────────────────────────────────────────────────────${RESET}\n"
   printf "\n"
@@ -251,7 +251,7 @@ if [[ -z "${REGION:-}" ]]; then
 fi
 REGION_NAME="$(region_name "$REGION")"
 
-IMAGE="${IMAGE:-docker.io/jericoo/jerico}"
+IMAGE="${IMAGE:-docker.io/jericohaha/jerico}"
 SERVICE="${SERVICE:-jerico-haha}"
 CPU="${CPU:-8}"
 MEMORY="${MEMORY:-8Gi}"
