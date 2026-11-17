@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Deployment script with interactive region selection.
 # Skip the menu / override any setting by exporting it before running, e.g.
-#   REGION=asia-southeast1 SERVICE=jerico-proxy ./cloud-run.sh
+#   REGION=asia-southeast1 SERVICE=my-server ./cloud-run.sh
+# If SERVICE is not set, you will be asked to type a service name.
 
 # ===== Logging & error handler =====
 LOG_FILE="/tmp/jerico_deploy_$(date +%s).log"
@@ -212,6 +213,34 @@ select_region() {
   done
 }
 
+# =================== Service name helpers ===================
+# Cloud Run rules: lowercase letters, digits, hyphens; starts with a letter;
+# ends with a letter or digit; max 49 characters.
+validate_service_name() {
+  [[ "$1" =~ ^[a-z]([-a-z0-9]{0,47}[a-z0-9])?$ ]]
+}
+
+prompt_service_name() {
+  local default="jerico-haha" name
+
+  # Non-interactive (no terminal): use default
+  if [[ ! -t 0 ]]; then
+    echo "$default"; return
+  fi
+
+  printf "\n" >&2
+  while true; do
+    read -r -p "   Enter service name [Enter = ${default}]: " name
+    name="${name:-$default}"
+    name="$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')"
+    if validate_service_name "$name"; then
+      echo "$name"; return
+    fi
+    printf "   ${C_404_RED}✗ Invalid name.${RESET} Use lowercase letters, numbers and hyphens;\n" >&2
+    printf "     must start with a letter, end with a letter/number, max 49 chars.\n" >&2
+  done
+}
+
 # Show banner
 show_banner
 
@@ -252,7 +281,13 @@ fi
 REGION_NAME="$(region_name "$REGION")"
 
 IMAGE="${IMAGE:-docker.io/jericohaha/jerico}"
-SERVICE="${SERVICE:-jerico-haha}"
+if [[ -z "${SERVICE:-}" ]]; then
+  SERVICE="$(prompt_service_name)"
+elif ! validate_service_name "$SERVICE"; then
+  show_error "Invalid SERVICE name: ${SERVICE}"
+  show_info "Use lowercase letters, numbers, hyphens; start with a letter; max 49 chars."
+  exit 1
+fi
 CPU="${CPU:-8}"
 MEMORY="${MEMORY:-8Gi}"
 CONCURRENCY="${CONCURRENCY:-1000}"
